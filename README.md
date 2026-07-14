@@ -1,4 +1,21 @@
 # rival-review
+
+| | |
+|---|---|
+| **Problem** | The model that wrote a diff can approve a defect shaped by its own assumptions |
+| **Theory** | An [LLM council](https://github.com/karpathy/llm-council) combines independent model judgments to reduce shared blind spots |
+| **This tool** | A different model attacks each meaningful diff and sends standing disagreements to the human |
+
+```mermaid
+flowchart LR
+  A[Meaningful diff] --> B[Different model attacks]
+  B --> C[Rival verdict]
+  C -->|Clear| D[Merge gate]
+  C -->|Objection| E[One author rebuttal]
+  E -->|Concede| D
+  E -->|Stand| F[Human decides]
+```
+
 For production-stakes changes, use a rival model; for routine low-stakes changes, normal review may be enough.
 
 Same model writing and reviewing is homework marking itself.
