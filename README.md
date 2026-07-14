@@ -58,3 +58,7 @@ A model can't catch its own blind spots, it reviews with the same assumptions it
 Costs a second model call per review, route the rival at high reasoning only for changes that deserve it. Two models agreeing is strong evidence, not proof; keep your tests and gates. And never let the models resolve a disagreement between themselves: that's negotiation, not review.
 
 License: CC0 · v1.1.0
+
+## Terminology & prior art
+This pattern is known in the field as an [LLM council](https://github.com/karpathy/llm-council), related to [LLM-as-a-judge](https://arxiv.org/abs/2306.05685).
+This implementation adds adversarial code-diff review and human escalation when models disagree.
