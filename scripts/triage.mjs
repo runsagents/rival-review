@@ -2,7 +2,7 @@
 
 import { readFile } from "node:fs/promises";
 
-const [, , authorPath, rivalPath] = process.argv;
+const [, , authorPath, reviewerPath] = process.argv;
 
 function requireVerdict(record, label, allowed) {
   if (!record || !allowed.includes(record.verdict)) {
@@ -23,40 +23,40 @@ function requirePosition(record, label) {
   }
 }
 
-if (!authorPath || !rivalPath) {
+if (!authorPath || !reviewerPath) {
   console.error(
-    "Usage: node scripts/triage.mjs <author-position.json> <rival-position.json>",
+    "Usage: node scripts/triage.mjs <author-position.json> <second-opinion-position.json>",
   );
   process.exitCode = 1;
 } else {
   try {
-    const [author, rival] = await Promise.all([
+    const [author, reviewer] = await Promise.all([
       readFile(authorPath, "utf8").then(JSON.parse),
-      readFile(rivalPath, "utf8").then(JSON.parse),
+      readFile(reviewerPath, "utf8").then(JSON.parse),
     ]);
 
-    requireVerdict(rival, "rival", ["clear", "objection"]);
+    requireVerdict(reviewer, "reviewer", ["clear", "objection"]);
 
-    if (rival.verdict === "clear") {
+    if (reviewer.verdict === "clear") {
       requireVerdict(author, "author", ["not-needed"]);
-      console.log("rival-review: clear");
+      console.log("second-opinion: clear");
     } else {
-      requirePosition(rival, "rival");
+      requirePosition(reviewer, "reviewer");
       requireVerdict(author, "author", ["concede", "stand"]);
       requirePosition(author, "author");
     }
 
-    if (rival.verdict === "objection" && author.verdict === "concede") {
-      console.log(`rival-review: objection
+    if (reviewer.verdict === "objection" && author.verdict === "concede") {
+      console.log(`second-opinion: objection
 
-Rival objection (verbatim, ${rival.reference}):
-${rival.position}
+Independent reviewer objection (verbatim, ${reviewer.reference}):
+${reviewer.position}
 
 Author response (verbatim, ${author.reference}):
 ${author.position}
 
 Next: apply the fix and re-run gates.`);
-    } else if (rival.verdict === "objection" && author.verdict === "stand") {
+    } else if (reviewer.verdict === "objection" && author.verdict === "stand") {
       if (
         typeof author.read !== "string" ||
         author.read.length === 0 ||
@@ -64,10 +64,10 @@ Next: apply the fix and re-run gates.`);
       ) {
         throw new Error("author.read must be a non-empty, one-line string");
       }
-      console.log(`rival-review: standing disagreement
+      console.log(`second-opinion: standing disagreement
 
-Rival position (verbatim, ${rival.reference}):
-${rival.position}
+Independent reviewer position (verbatim, ${reviewer.reference}):
+${reviewer.position}
 
 Author position (verbatim, ${author.reference}):
 ${author.position}
