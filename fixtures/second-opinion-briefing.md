@@ -1,4 +1,4 @@
-# Rival briefing
+# Second-opinion briefing
 
 > Synthetic exercise: the appended patch is an illustrative fixture, not production code.
 

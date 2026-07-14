@@ -2,5 +2,5 @@
   "verdict": "stand",
   "position": "I stand by the implementation. The paymentId still identifies the payment, and the timestamp prevents unrelated capture attempts from colliding; the gateway can use paymentId to recognize a retry.",
   "reference": "src/capture-payment.mjs:6",
-  "read": "The rival treats retryKey as the deduplication boundary; the author assumes paymentId is a second deduplication boundary."
+  "read": "The independent reviewer treats retryKey as the deduplication boundary; the author assumes paymentId is a second deduplication boundary."
 }

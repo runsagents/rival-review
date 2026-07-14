@@ -7,16 +7,16 @@ import test from "node:test";
 
 const script = new URL("../scripts/triage.mjs", import.meta.url);
 
-function runTriage(author, rival) {
-  const directory = mkdtempSync(join(tmpdir(), "rival-review-"));
+function runTriage(author, reviewer) {
+  const directory = mkdtempSync(join(tmpdir(), "second-opinion-"));
   const authorPath = join(directory, "author-position.json");
-  const rivalPath = join(directory, "rival-position.json");
+  const reviewerPath = join(directory, "second-opinion-position.json");
 
   writeFileSync(authorPath, `${JSON.stringify(author)}\n`);
-  writeFileSync(rivalPath, `${JSON.stringify(rival)}\n`);
+  writeFileSync(reviewerPath, `${JSON.stringify(reviewer)}\n`);
 
   try {
-    return spawnSync(process.execPath, [script.pathname, authorPath, rivalPath], {
+    return spawnSync(process.execPath, [script.pathname, authorPath, reviewerPath], {
       encoding: "utf8",
     });
   } finally {
@@ -24,14 +24,14 @@ function runTriage(author, rival) {
   }
 }
 
-test("records a clear rival verdict in one line", () => {
+test("records a clear second-opinion verdict in one line", () => {
   const result = runTriage(
     { verdict: "not-needed" },
     { verdict: "clear" },
   );
 
   assert.equal(result.status, 0);
-  assert.equal(result.stdout, "rival-review: clear\n");
+  assert.equal(result.stdout, "second-opinion: clear\n");
   assert.equal(result.stderr, "");
 });
 
@@ -54,9 +54,9 @@ test("records an objection when the author concedes", () => {
   assert.equal(
     result.stdout,
     [
-      "rival-review: objection",
+      "second-opinion: objection",
       "",
-      "Rival objection (verbatim, src/capture-payment.mjs:8):",
+      "Independent reviewer objection (verbatim, src/capture-payment.mjs:8):",
       "The idempotency key includes Date.now(), so each retry can create a new charge.",
       "",
       "Author response (verbatim, src/capture-payment.mjs:8):",
@@ -90,9 +90,9 @@ test("escalates a standing disagreement with both positions verbatim", () => {
   assert.equal(
     result.stdout,
     [
-      "rival-review: standing disagreement",
+      "second-opinion: standing disagreement",
       "",
-      "Rival position (verbatim, src/capture-payment.mjs:8):",
+      "Independent reviewer position (verbatim, src/capture-payment.mjs:8):",
       "Date.now() changes the key on retry.",
       "The provider can create a second charge.",
       "",
@@ -117,6 +117,6 @@ test("rejects verdicts outside the documented schema", () => {
   assert.equal(result.stdout, "");
   assert.equal(
     result.stderr,
-    'triage: rival.verdict must be "clear" or "objection"\n',
+    'triage: reviewer.verdict must be "clear" or "objection"\n',
   );
 });
